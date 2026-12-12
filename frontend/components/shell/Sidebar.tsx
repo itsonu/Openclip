@@ -9,6 +9,7 @@ import { brandScope, sidebar } from "./store";
 import { useShellData } from "./data";
 import { groupPosts } from "./data";
 import { SETTINGS, SETUP, WORKFLOW, navFor, type Page } from "./nav";
+import { GARDEN_URL, STUDIO_URL } from "@/lib/integrations";
 
 function NavLink({ page, rail, current, badge, onNavigate }: { page: Page; rail: boolean; current: boolean; badge?: number; onNavigate?: () => void }) {
   const link = (
@@ -22,6 +23,16 @@ function NavLink({ page, rail, current, badge, onNavigate }: { page: Page; rail:
     </Link>
   );
   return rail ? <Tooltip label={page.label} side="right">{link}</Tooltip> : link;
+}
+
+function ExtLink({ href, label, icon, rail }: { href: string; label: string; icon: Page["icon"]; rail: boolean }) {
+  const link = (
+    <a href={href} target="_blank" rel="noreferrer" className={cn("m-press flex h-10 items-center gap-3 rounded-btn px-3 text-body font-medium text-ink hover:bg-panel2", rail && "justify-center px-0", focusRing)}>
+      <Icon name={icon} size={18} />
+      {rail ? <span className="sr-only">{label} (opens in a new tab)</span> : <><span className="flex-1">{label}</span><span aria-hidden className="text-muted">↗</span><span className="sr-only">(opens in a new tab)</span></>}
+    </a>
+  );
+  return rail ? <Tooltip label={label} side="right">{link}</Tooltip> : link;
 }
 
 function BrandSwitcher({ rail }: { rail: boolean }) {
@@ -77,6 +88,11 @@ export function SidebarBody({ rail, onCreate, onNavigate }: { rail: boolean; onC
       <div className="flex flex-1 flex-col overflow-y-auto">
         {group("Workflow", WORKFLOW)}
         {group("Setup", SETUP)}
+        <div className="flex flex-col gap-0.5">
+          {!rail ? <div className="px-3 pb-1 pt-3 text-[11.5px] font-semibold uppercase tracking-wide text-muted">Apps</div> : <div className="my-2 h-px bg-line" />}
+          <ExtLink href={GARDEN_URL} label="Digital Garden" icon="research" rail={rail} />
+          <ExtLink href={STUDIO_URL} label="Creative Studio" icon="reel" rail={rail} />
+        </div>
       </div>
       <NavLink page={SETTINGS} rail={rail} current={active === SETTINGS.href} onNavigate={onNavigate} />
     </nav>

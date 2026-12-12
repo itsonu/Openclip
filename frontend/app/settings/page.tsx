@@ -8,6 +8,7 @@ import { setTheme, useTheme, type Theme } from "@/components/ds/theme";
 import { getPublisherStatus, listDestinations, type Destination, type PublisherStatus } from "@/lib/library";
 import { cn } from "@/lib/utils";
 import { loaders, useLoad } from "../library/views";
+import { Integrations } from "./integrations";
 
 const link = cn("text-accent-text underline-offset-[3px] hover:underline", focusRing);
 const Section = ({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) => (
@@ -53,6 +54,7 @@ export default function SettingsPage() {
           ))}
         </ul>
       </Section>
+      <Section icon="automations" title="Local tools"><Integrations /></Section>
       <Section icon="alerts" title="About this Mac">
         <p className="text-body text-muted">Content Garden runs on this Mac. It must be awake for posts to go out at their slot and for drafts to arrive. Nothing publishes until you approve it.</p>
       </Section>

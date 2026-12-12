@@ -34,7 +34,7 @@ export function Popover({ trigger, label, align = "left", className, children }:
 }
 
 /** Edge drawer on a native <dialog>: focus trap, Esc and inert background come from the browser. */
-export function Drawer({ open, onClose, title, side = "right", children }: { open: boolean; onClose: () => void; title: string; side?: "left" | "right"; children: ReactNode }) {
+export function Drawer({ open, onClose, title, side = "right", wide, children }: { open: boolean; onClose: () => void; title: string; side?: "left" | "right"; wide?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -44,7 +44,7 @@ export function Drawer({ open, onClose, title, side = "right", children }: { ope
   }, [open]);
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }} aria-label={title}
-      className={cn("ds-dialog m-drawer m-0 h-dvh max-h-none w-[min(380px,100vw)] max-w-none border-line bg-panel p-0 text-ink shadow-ds", side === "right" ? "ml-auto border-l" : "mr-auto border-r")}>
+      className={cn("ds-dialog m-drawer m-0 h-dvh max-h-none max-w-none", wide ? "w-[min(560px,100vw)]" : "w-[min(380px,100vw)]", " border-line bg-panel p-0 text-ink shadow-ds", side === "right" ? "ml-auto border-l" : "mr-auto border-r")}>
       <div className="flex h-full flex-col gap-4 overflow-y-auto p-5">
         <div className="flex items-center gap-2.5">
           <h2 className="flex-1 text-[17px] font-semibold">{title}</h2>

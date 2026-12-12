@@ -82,6 +82,7 @@ import learning  # type: ignore
 import qa  # type: ignore
 import frames_review  # type: ignore
 import originals  # type: ignore
+import integrations  # type: ignore
 import instagram  # type: ignore
 import trends  # type: ignore
 import research  # type: ignore
@@ -140,6 +141,7 @@ app.include_router(trends.router)
 app.include_router(research.router)
 app.include_router(style_library.router)
 app.include_router(originals.router)
+app.include_router(integrations.router)
 app.include_router(ingest.router)
 
 
