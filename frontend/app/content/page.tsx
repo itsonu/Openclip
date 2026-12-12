@@ -8,6 +8,7 @@ import { TabPanel, Tabs } from "@/components/ds/controls";
 import { DataTable, type Column } from "@/components/ds/data";
 import { EmptyState, Skeleton } from "@/components/ds/feedback";
 import { PlatformIcons, Thumb, fmtSlot, usePostActions } from "@/components/posts/parts";
+import { PostPreview } from "@/components/posts/Preview";
 import { useShellData } from "@/components/shell/data";
 import { useShellUi } from "@/components/shell/ui";
 import { toPosts, type Post } from "@/lib/posts";
@@ -37,6 +38,7 @@ export default function ContentPage() {
   const { openCreate } = useShellUi();
   const actions = usePostActions();
   const [q, setQ] = useState("");
+  const [open, setOpen] = useState<string | null>(null);
   const posts = useMemo(() => toPosts(scoped).filter((p) => p.stage !== "pruned"), [scoped]);
   const one = params.get("post");
   const raw = params.get("tab") as Tab | null;
@@ -50,7 +52,7 @@ export default function ContentPage() {
 
   const cols: Column<Post>[] = [
     { key: "post", header: "Post", cell: (p) => (
-      <span className="flex items-center gap-3"><Thumb row={p.rows[0]} className="h-12 w-9" /><span className="min-w-0"><span className="block max-w-[28ch] truncate">{p.title}</span><span className="text-meta font-normal capitalize text-muted">{p.format}</span></span></span>) },
+      <button type="button" onClick={() => setOpen(p.id)} aria-label={`Preview ${p.title}`} className={cn("flex items-center gap-3 rounded-ctl text-left", focusRing)}><Thumb row={p.rows[0]} className="h-12 w-9" /><span className="min-w-0"><span className="block max-w-[28ch] truncate">{p.title}</span><span className="text-meta font-normal capitalize text-muted">{p.format}</span></span></button>) },
     { key: "brand", header: "Brand", cell: (p) => (p.brand ? <BrandDot brand={p.brand} /> : <span className="text-muted">Other</span>) },
     { key: "to", header: "Posts to", cell: (p) => <PlatformIcons rows={p.rows} /> },
     { key: "status", header: "Status", cell: (p) => <StatusPill status={p.stage as StatusKey} /> },
@@ -81,10 +83,11 @@ export default function ContentPage() {
       {actions.error && <p role="alert" className="rounded-btn border border-crit bg-card p-3 text-body">{actions.error} <button type="button" onClick={actions.clearError} className={cn("text-accent-text underline", focusRing)}>Dismiss</button></p>}
       {TABS.filter((t) => t === tab).map((t) => (
         <TabPanel key={t} idBase="content" id={t} active>
-          <DataTable columns={cols} rows={rows} rowKey={(p) => p.id} caption={`${LABEL[t]} posts`}
+          <DataTable columns={cols} rows={rows} rowKey={(p) => p.id} caption={`${LABEL[t]} posts`} onRowClick={(p) => setOpen(p.id)}
             empty={<EmptyState icon="content" title={needle ? "No posts match that filter" : EMPTY[t][0]}>{needle ? "Try a different title." : EMPTY[t][1]}</EmptyState>} />
         </TabPanel>
       ))}
+      <PostPreview post={posts.find((p) => p.id === open) ?? null} onClose={() => setOpen(null)} />
       <p className="text-meta text-muted">Older clips (petals) are still in <Link href="/legacy/petals" className={link}>the Garden</Link> until the last one publishes.</p>
     </div>
   );

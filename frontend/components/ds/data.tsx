@@ -99,7 +99,7 @@ export function SegmentedBar({ segments, label }: { segments: { label: string; v
 export type Column<R> = { key: string; header: string; cell: (r: R) => ReactNode; align?: "right"; className?: string };
 
 /** Real <table>: first column is the row header, caption is announced, wide tables scroll inside their own focusable region. */
-export function DataTable<R>({ columns, rows, rowKey, caption, empty }: { columns: Column<R>[]; rows: R[]; rowKey: (r: R) => string; caption: string; empty?: ReactNode }) {
+export function DataTable<R>({ columns, rows, rowKey, caption, empty, onRowClick }: { columns: Column<R>[]; rows: R[]; rowKey: (r: R) => string; caption: string; empty?: ReactNode; onRowClick?: (r: R) => void }) {
   if (rows.length === 0 && empty) return <>{empty}</>;
   return (
     <div tabIndex={0} role="region" aria-label={caption} className={cn("overflow-x-auto rounded-card border border-line bg-card", focusRing)}>
@@ -110,7 +110,7 @@ export function DataTable<R>({ columns, rows, rowKey, caption, empty }: { column
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={rowKey(r)} className="group">
+            <tr key={rowKey(r)} className={cn("group", onRowClick && "cursor-pointer")} onClick={onRowClick && ((e) => { if (!(e.target as HTMLElement).closest("a,button,input,select,textarea")) onRowClick(r); })}>
               {columns.map((c, i) => {
                 const cls = cn("border-b border-line px-3.5 py-3 group-last:border-b-0 group-hover:bg-panel2 transition-colors", c.align === "right" && "text-right", c.className);
                 return i === 0 ? <th key={c.key} scope="row" className={cn(cls, "text-left font-medium")}>{c.cell(r)}</th> : <td key={c.key} className={cls}>{c.cell(r)}</td>;
