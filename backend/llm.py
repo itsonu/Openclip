@@ -11,6 +11,7 @@ import random
 from typing import Optional, Callable
 
 import httpx  # type: ignore
+import local_llm  # type: ignore
 from tenacity import retry, stop_after_attempt, retry_if_exception
 
 logger = logging.getLogger(__name__)
@@ -667,16 +668,19 @@ async def _call_ollama(prompt: str, api_key: str, model: str) -> str:
     model = model or "llama3"
     # Local models are slower than hosted APIs; reasoning models (qwen3) must not
     # think, or their bracket-laden reasoning breaks _parse_llm_json. Default
-    # num_ctx (4096) truncates an 8-minute transcript chunk.
+    # num_ctx (4096) truncates an 8-minute transcript chunk. Address and context
+    # size come from Settings (local_llm).
+    cfg = await local_llm.config()
     async with httpx.AsyncClient(timeout=600.0) as client:
         resp = await client.post(
-            "http://localhost:11434/api/generate",
+            local_llm.check_url(cfg["ollama_url"]) + "/api/generate",
             json={
                 "model": model,
                 "prompt": prompt,
                 "stream": False,
                 "think": False,
-                "options": {"num_ctx": 16384},
+                "keep_alive": cfg["ollama_keep_alive"],
+                "options": {"num_ctx": int(cfg["ollama_num_ctx"])},
             },
         )
         resp.raise_for_status()

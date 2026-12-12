@@ -209,6 +209,12 @@ POLICY: dict[tuple[str, str], frozenset] = {
     ("GET", "/api/system/install"): UI,
     ("POST", "/api/system/install"): UI,
     ("GET", "/api/caption-styles"): UI_MCP,
+    ("GET", "/api/integrations"): UI,
+    ("PUT", "/api/integrations/ollama/config"): UI,
+    ("POST", "/api/integrations/ollama/pull"): UI,
+    ("GET", "/api/integrations/ollama/pull"): UI,
+    ("DELETE", "/api/integrations/ollama/models/{name:path}"): UI,
+    ("POST", "/api/integrations/comfyui/start"): UI,
     ("GET", "/api/settings"): UI,
     ("POST", "/api/settings"): UI,
     # library: channels, destinations, clips
